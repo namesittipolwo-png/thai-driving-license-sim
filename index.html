@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมซ้อมสอบใบขับขี่ ประเทศไทย (DLT Practice Simulator)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand" onclick="App.goHome()">
+        <div class="brand-badge">DLT</div>
+        <div>
+          <h1>ซ้อมสอบใบขับขี่</h1>
+          <p>สมรรถภาพ 4 ท่า • ปฏิบัติ 3 ด่าน</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="progress-pill" id="overall-progress">0 / 7 ผ่าน</div>
+        <button class="btn-icon" id="btn-sound" title="เปิด/ปิดเสียง" aria-label="เปิดหรือปิดเสียง"><span data-icon="volume"></span></button>
+        <button class="btn-icon" id="btn-home" onclick="App.goHome()" title="หน้าแรก" aria-label="หน้าแรก"><span data-icon="home" data-size="18"></span></button>
+      </div>
+    </header>
+
+    <!-- HOME / MENU SCREEN -->
+    <main id="screen-home" class="screen active">
+      <section class="hero-card">
+        <div class="hero-text">
+          <span class="tag">จำลองสนามสอบ ขบ.</span>
+          <h2>ซ้อมสอบใบขับขี่รถยนต์</h2>
+          <p>ฝึกสมรรถภาพ 4 ท่า และสนามปฏิบัติ 3 ด่าน ตามเกณฑ์จริง</p>
+          <div class="hero-buttons">
+            <button class="btn-primary" onclick="App.startNextUnfinished()"><span data-icon="play" data-size="16"></span> เริ่มฝึก</button>
+            <button class="btn-secondary" onclick="App.showLicenseModal()"><span data-icon="card" data-size="17"></span> ใบขับขี่</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-physical">0/4</div>
+            <div class="stat-label">สมรรถภาพ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-driving">0/3</div>
+            <div class="stat-label">ภาคปฏิบัติ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Physical Tests -->
+      <section class="stage-section">
+        <div class="section-header">
+          <h3>สมรรถภาพร่างกาย (4 ท่า)</h3>
+          <span class="section-sub">ทดสอบก่อนลงสนามจริง</span>
+        </div>
+        <div class="card-grid cols-4">
+          <div class="stage-card" id="card-color" onclick="App.openStage('color')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="traffic" data-size="22"></span>
+              <span class="status-badge" id="badge-color">ยังไม่ผ่าน</span>
+            </div>
+            <h4>1. ตาบอดสี</h4>
+            <p>ระบุสีไฟจราจร แดง เหลือง เขียว</p>
+            <div class="card-meta">ผ่าน: 4/5</div>
+          </div>
+
+          <div class="stage-card" id="card-depth" onclick="App.openStage('depth')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="ruler" data-size="22"></span>
+              <span class="status-badge" id="badge-depth">ยังไม่ผ่าน</span>
+            </div>
+            <h4>2. สายตาทางลึก</h4>
+            <p>เลื่อนเสา 2 ต้นให้ขนานกัน</p>
+            <div class="card-meta">ผ่าน: ≤ 1 นิ้ว</div>
+          </div>
+
+          <div class="stage-card" id="card-peripheral" onclick="App.openStage('peripheral')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="eye" data-size="22"></span>
+              <span class="status-badge" id="badge-peripheral">ยังไม่ผ่าน</span>
+            </div>
+            <h4>3. สายตาทางกว้าง</h4>
+            <p>จับสีแสงแวบขอบจอด้วยหางตา</p>
+            <div class="card-meta">ผ่าน: 4/5</div>
+          </div>
+
+          <div class="stage-card" id="card-brake" onclick="App.openStage('brake')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="gauge" data-size="22"></span>
+              <span class="status-badge" id="badge-brake">ยังไม่ผ่าน</span>
+            </div>
+            <h4>4. เหยียบเบรค</h4>
+            <p>เหยียบคันเร่งค้าง พอไฟแดงให้รีบเบรค</p>
+            <div class="card-meta">ผ่าน: ≤ 0.75 วิ (2/3)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Practical Driving Tests -->
+      <section class="stage-section">
+        <div class="section-header">
+          <h3>ภาคปฏิบัติขับรถ (3 ด่าน)</h3>
+          <span class="section-sub">WASD / ลูกศร • กด C เปลี่ยนมุมมอง</span>
+        </div>
+
+        <div class="stage-card driving-card" id="card-drive_all" onclick="App.openStage('drive_all')" style="margin-bottom:14px; border-color:rgba(251,191,36,0.55); background:linear-gradient(135deg, rgba(251,191,36,0.12), var(--surface));">
+          <div class="card-top">
+            <span class="stage-icon" data-icon="flag" data-size="22" style="color:#fde047; border-color:rgba(251,191,36,0.4); background:rgba(251,191,36,0.14);"></span>
+            <span class="status-badge" id="badge-drive_all" style="background:rgba(251,191,36,0.2); color:#fde047;">สนามจริง</span>
+          </div>
+          <h4>สอบต่อเนื่อง 3 ด่าน</h4>
+          <p>เริ่มด่าน 1 หน้ารถเอียง แล้วขับต่อเนื่องครบ 3 ด่าน</p>
+          <div class="card-meta">ผ่านครบปลดล็อกทั้ง 3 ด่าน</div>
+        </div>
+
+        <div class="card-grid cols-3">
+          <div class="stage-card driving-card" id="card-drive1" onclick="App.openStage('drive1')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="road" data-size="22"></span>
+              <span class="status-badge" id="badge-drive1">ยังไม่ผ่าน</span>
+            </div>
+            <h4>ด่าน 1: ทางตรง</h4>
+            <p>เดินหน้าผ่านซองเสาแล้วถอยตรงกลับ</p>
+            <div class="card-meta">ผ่าน: ห้ามชนเสา</div>
+          </div>
+
+          <div class="stage-card driving-card" id="card-drive2" onclick="App.openStage('drive2')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="parking" data-size="22"></span>
+              <span class="status-badge" id="badge-drive2">ยังไม่ผ่าน</span>
+            </div>
+            <h4>ด่าน 2: เทียบทางเท้า</h4>
+            <p>หยุดชิดฟุตบาทซ้ายก่อนเส้นหยุด</p>
+            <div class="card-meta">ผ่าน: ≤ 25 ซม. • ไม่ล้ำเส้น</div>
+          </div>
+
+          <div class="stage-card driving-card" id="card-drive3" onclick="App.openStage('drive3')">
+            <div class="card-top">
+              <span class="stage-icon" data-icon="rotate" data-size="22"></span>
+              <span class="status-badge" id="badge-drive3">ยังไม่ผ่าน</span>
+            </div>
+            <h4>ด่าน 3: ถอยเข้าซอง</h4>
+            <p>ถอยจอดเทียบข้างในกรอบด้านซ้าย</p>
+            <div class="card-meta">ผ่าน: ≤ 7 เกียร์ • ห้ามชน</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PHYSICAL TEST SCREEN -->
+    <main id="screen-physical" class="screen">
+      <div class="stage-layout">
+        <div class="stage-header-bar">
+          <div>
+            <h2 id="phys-title">ทดสอบสมรรถภาพ</h2>
+            <p id="phys-desc">-</p>
+          </div>
+          <div class="stage-hud-right">
+            <div class="hud-chip" id="phys-round">รอบ 1 / 5</div>
+            <div class="hud-chip" id="phys-score">ผ่าน 0</div>
+            <button class="btn-icon" onclick="PhysicalTests.restart()" title="เริ่มใหม่" aria-label="เริ่มใหม่"><span data-icon="rotate" data-size="16"></span></button>
+          </div>
+        </div>
+
+        <div class="physical-arena" id="physical-arena">
+          <!-- Dynamically rendered by physical-tests.js -->
+        </div>
+
+        <div class="feedback-bar" id="phys-feedback">
+          พร้อมทดสอบ
+        </div>
+      </div>
+    </main>
+
+    <!-- DRIVING TEST SCREEN -->
+    <main id="screen-driving" class="screen">
+      <div class="driving-layout">
+        <div class="stage-header-bar">
+          <div>
+            <h2 id="drive-title">ภาคปฏิบัติ</h2>
+            <p id="drive-desc">-</p>
+          </div>
+          <div class="stage-hud-right">
+            <div class="hud-chip" id="drive-status">พร้อมขับ</div>
+            <div class="hud-chip" id="drive-gears">เกียร์ N</div>
+            <div class="hud-chip" id="drive-extra">0 กม./ชม.</div>
+            <button class="btn-secondary" id="btn-camera" onclick="DrivingTests.toggleCamera()"><span data-icon="eye" data-size="16"></span> คนขับ (C)</button>
+            <button class="btn-secondary" id="btn-demo" onclick="DrivingTests.startDemo()"><span data-icon="play" data-size="15"></span> ตัวอย่าง</button>
+            <button class="btn-secondary" id="btn-guide" onclick="DrivingTests.openGuide()"><span data-icon="book" data-size="16"></span> คู่มือ</button>
+            <button class="btn-icon" onclick="DrivingTests.restart()" title="เริ่มใหม่ (R)" aria-label="เริ่มใหม่"><span data-icon="rotate" data-size="16"></span></button>
+          </div>
+        </div>
+
+        <div class="driving-workspace">
+          <div class="driving-stage-row">
+            <div class="side-mirror-panel active-mirror-panel" id="panel-mirror-left" onclick="DrivingTests.selectMirror('left')">
+              <div class="mirror-panel-title"><span data-icon="mirror" data-size="14"></span> ซ้าย (L)</div>
+              <canvas id="mirror-left-canvas" width="220" height="140"></canvas>
+            </div>
+
+            <div class="canvas-wrap" id="driving-viewport">
+              <canvas id="driving-canvas" width="900" height="540"></canvas>
+              <div id="webgl-container" style="position:absolute; inset:0; pointer-events:none;"></div>
+              <div class="playback-bar hidden" id="playback-bar">
+                <span id="playback-caption">กำลังเล่นตัวอย่าง...</span>
+                <button class="btn-outline" onclick="DrivingTests.stopPlayback()">ขับเอง</button>
+              </div>
+              <div class="canvas-overlay hidden" id="drive-overlay">
+                <div class="overlay-card" id="drive-overlay-card">
+                  <div class="overlay-icon" id="overlay-icon"><span data-icon="trophy" data-size="32"></span></div>
+                  <h3 id="overlay-title">ผ่านด่าน</h3>
+                  <p id="overlay-msg"></p>
+                  <div class="overlay-actions">
+                    <button class="btn-secondary hidden" id="btn-replay" onclick="DrivingTests.startReplay()"><span data-icon="rotate" data-size="15"></span> ดู Replay</button>
+                    <button class="btn-outline" onclick="DrivingTests.restart()"><span data-icon="refresh" data-size="15"></span> ลองใหม่</button>
+                    <button class="btn-primary" id="overlay-next-btn" onclick="App.goHome()"><span data-icon="home" data-size="15"></span> หน้าแรก</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-mirror-panel" id="panel-mirror-right" onclick="DrivingTests.selectMirror('right')">
+              <div class="mirror-panel-title"><span data-icon="mirror" data-size="14"></span> ขวา (R)</div>
+              <canvas id="mirror-right-canvas" width="220" height="140"></canvas>
+            </div>
+          </div>
+
+          <section class="driving-bottom-panels">
+            <div class="panel-box">
+              <h4><span data-icon="target" data-size="16"></span> ภารกิจ</h4>
+              <p id="drive-objective" class="objective-text">-</p>
+            </div>
+
+            <div class="panel-box">
+              <h4><span data-icon="chart" data-size="16"></span> วัดระยะ</h4>
+              <div class="telemetry-list" id="drive-telemetry">
+                <div class="tele-row"><span>เกียร์</span><strong id="tele-gear">D</strong></div>
+                <div class="tele-row"><span>พวงมาลัย</span><strong id="tele-steer">0°</strong></div>
+                <div class="tele-row"><span>เปลี่ยนเกียร์</span><strong id="tele-shifts">0 / 7</strong></div>
+                <div class="tele-row"><span>ขอบทาง</span><strong id="tele-curb">-</strong></div>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <h4><span data-icon="gamepad" data-size="16"></span> ควบคุม</h4>
+              <div class="controls-guide">
+                <div><kbd>W</kbd> <kbd>S</kbd> เดินหน้า / ถอย • <kbd>A</kbd> <kbd>D</kbd> เลี้ยว</div>
+                <div><kbd>C</kbd> มุมมอง • <kbd>R</kbd> เริ่มใหม่ • <kbd>Space</kbd> ตรวจผล</div>
+              </div>
+              <button class="btn-primary full-width" id="btn-check-park" onclick="DrivingTests.checkStop()"><span data-icon="octagon" data-size="16"></span> ตรวจผล (Space)</button>
+            </div>
+
+            <div class="panel-box">
+              <h4><span data-icon="mirror" data-size="16"></span> กระจกข้าง</h4>
+              <div class="mirror-select-row">
+                <button class="btn-outline active-mirror" id="btn-mir-left" onclick="DrivingTests.selectMirror('left')">ซ้าย</button>
+                <button class="btn-outline" id="btn-mir-right" onclick="DrivingTests.selectMirror('right')">ขวา</button>
+                <button class="btn-outline" onclick="DrivingTests.presetMirrorCurb()" title="กดกระจกซ้ายลงเพื่อดูฟุตบาท"><span data-icon="arrow-down" data-size="13"></span> ฟุตบาท</button>
+              </div>
+              <div class="mirror-dpad">
+                <button class="ctrl-btn" onclick="DrivingTests.adjustMirror(0, -1)" title="เงยขึ้น" aria-label="เงยกระจกขึ้น"><span data-icon="arrow-up" data-size="14"></span></button>
+                <div class="touch-row">
+                  <button class="ctrl-btn" onclick="DrivingTests.adjustMirror(-1, 0)" title="หุบเข้า" aria-label="หุบกระจกเข้า"><span data-icon="arrow-left" data-size="14"></span></button>
+                  <button class="ctrl-btn" onclick="DrivingTests.resetMirrors()" title="รีเซ็ตมุมกระจก" aria-label="รีเซ็ตมุมกระจก"><span data-icon="rotate" data-size="14"></span></button>
+                  <button class="ctrl-btn" onclick="DrivingTests.adjustMirror(1, 0)" title="กางออก" aria-label="กางกระจกออก"><span data-icon="arrow-right" data-size="14"></span></button>
+                </div>
+                <button class="ctrl-btn" onclick="DrivingTests.adjustMirror(0, 1)" title="ก้มลง" aria-label="ก้มกระจกลง"><span data-icon="arrow-down" data-size="14"></span></button>
+              </div>
+            </div>
+
+            <div class="panel-box touch-controls">
+              <h4><span data-icon="car" data-size="16"></span> ปุ่มขับ</h4>
+              <div class="touch-row">
+                <button class="ctrl-btn" data-key="up" title="เดินหน้า" aria-label="เดินหน้า"><span data-icon="arrow-up" data-size="15"></span></button>
+              </div>
+              <div class="touch-row">
+                <button class="ctrl-btn" data-key="left" title="เลี้ยวซ้าย" aria-label="เลี้ยวซ้าย"><span data-icon="arrow-left" data-size="15"></span></button>
+                <button class="ctrl-btn" data-key="down" title="ถอยหลัง" aria-label="ถอยหลัง"><span data-icon="arrow-down" data-size="15"></span></button>
+                <button class="ctrl-btn" data-key="right" title="เลี้ยวขวา" aria-label="เลี้ยวขวา"><span data-icon="arrow-right" data-size="15"></span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- DRIVING GUIDE MODAL -->
+    <div class="modal-backdrop hidden" id="guide-modal">
+      <div class="modal-card guide-modal-card">
+        <div class="guide-header">
+          <h3 id="guide-modal-title"><span data-icon="book" data-size="18"></span> คู่มือ</h3>
+          <button class="btn-icon" onclick="DrivingTests.closeGuide()" title="ปิด" aria-label="ปิด"><span data-icon="x" data-size="16"></span></button>
+        </div>
+        <div class="guide-body" id="guide-modal-body">
+          <!-- Dynamically filled per stage -->
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" onclick="DrivingTests.closeGuide()">เข้าใจแล้ว</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LICENSE MODAL -->
+    <div class="modal-backdrop hidden" id="license-modal">
+      <div class="modal-card">
+        <div class="license-card">
+          <div class="license-header">
+            <div class="license-emblem">TH</div>
+            <div>
+              <div class="license-title-th">ใบอนุญาตขับรถยนต์ (จำลอง)</div>
+              <div class="license-title-en">PRIVATE CAR DRIVING LICENSE — SIMULATOR</div>
+            </div>
+          </div>
+          <div class="license-body">
+            <div class="license-photo"><span data-icon="car" data-size="38"></span></div>
+            <div class="license-info">
+              <div class="info-row"><span>สถานะ:</span> <strong id="lic-status">กำลังฝึก</strong></div>
+              <div class="info-row"><span>สมรรถภาพ:</span> <strong id="lic-phys">0/4</strong></div>
+              <div class="info-row"><span>ภาคปฏิบัติ:</span> <strong id="lic-drive">0/3</strong></div>
+              <div class="info-row"><span>วันที่:</span> <strong id="lic-date">-</strong></div>
+            </div>
+          </div>
+        </div>
+        <p class="modal-note" id="lic-note">ผ่านครบ 7 ด่านเพื่อปลดล็อกสถานะพร้อมสอบ</p>
+        <div class="modal-actions">
+          <button class="btn-outline" onclick="App.resetAllProgress()"><span data-icon="trash" data-size="15"></span> ล้างสถิติ</button>
+          <button class="btn-primary" onclick="App.closeLicenseModal()">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="icons.js"></script>
+  <script src="audio.js"></script>
+  <script src="physical-tests.js"></script>
+  <script src="yaris-3d.js"></script>
+  <script src="driving-tests.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
